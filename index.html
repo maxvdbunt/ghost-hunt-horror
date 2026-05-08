@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ghost Hunt">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.svg">
+  <link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg">
+  <title>Ghost Hunt</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div style="position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:-1;overflow:hidden;">
+    <div id="bgGhost" style="position:absolute;width:30px;height:30px;border-radius:50%;background:rgba(255,0,0,0.15);box-shadow:0 0 20px rgba(255,0,0,0.3);display:none;filter:blur(8px);"></div>
+    <div id="hallucinationContainer" style="position:absolute;inset:0;pointer-events:none;"></div>
+  </div>
+
+  <div id="welcomeMenu" style="position:fixed;inset:0;background:rgba(0,0,0,0.98);z-index:99999;display:flex;flex-direction:column;align-items:center;padding:30px 20px;overflow-y:auto;">
+    <div class="menu-bg-effect">
+      <div class="mist"></div>
+      <div class="scratches"></div>
+      <div class="shadow-silhouette"></div>
+      <div class="menu-eye" style="top:15%; left:10%; animation-delay: 2s;"></div>
+      <div class="menu-eye" style="top:45%; left:85%; animation-delay: 7s;"></div>
+      <div class="menu-eye" style="top:80%; left:20%; animation-delay: 11s;"></div>
+      <div class="menu-eye" style="top:10%; left:70%; animation-delay: 4s;"></div>
+    </div>
+    
+    <button id="langToggle" style="position:fixed;top:15px;right:15px;padding:10px 20px;background:#333;color:#fff;border:1px solid #666;border-radius:5px;font-size:14px;z-index:100000;">NL</button>
+
+    <div style="display:flex; flex-direction:column; align-items:center; width:100%; max-width:600px; animation: titleFloat 4s ease-in-out infinite;">
+      <img src="apple-touch-icon.svg" style="width:120px; height:120px; margin-top:30px; filter: drop-shadow(0 0 15px #ff0000);">
+      <h1 id="titleText" style="color:#ff0000;font-size:42px;font-weight:bold;text-shadow:0 0 30px #ff0000, 0 0 60px #ff0000;margin:10px 0;text-align:center;">WELCOME<br>TO THE HUNT</h1>
+      <p id="welcomeText" style="color:#fff;font-size:18px;text-align:center;margin:10px 0;">The ghost hunting game!</p>
+      <p id="goalText" style="color:#ffff00;font-size:16px;margin:15px 0;text-align:center;">🎯 GOAL: Find 3 of 6 Evidence proofs!</p>
+      
+      <hr style="width:90%;border-color:#444;margin:20px 0;">
+      
+      <div style="background:rgba(0,0,0,0.8); padding:20px; border-radius:15px; border:2px solid #444; width:100%; box-shadow: 0 0 30px rgba(255,0,0,0.2);">
+        <p id="howToPlayTitle" style="color:#00ff00;font-size:20px;font-weight:bold;">📱 HOW TO PLAY:</p>
+        <div id="howToPlayText" style="color:#ddd;font-size:14px;text-align:left;line-height:1.7;margin:10px 0;">
+          <p><strong style="color:#00bfff;">🔴 EMF 5:</strong> Check for red light 5 on the device.</p>
+          <p><strong style="color:#00ff00;">🟢 LASER:</strong> Look for a RED dot in the green grid.</p>
+          <p><strong style="color:#ff3333;">🔵 SPIRIT:</strong> Ask questions, listen for a ghostly reply.</p>
+          <p><strong style="color:#8b5a2b;">🟤 WITHER:</strong> Watch if the plant turns dark and dies.</p>
+          <p><strong style="color:#00ffff;">❄️ FREEZING:</strong> Check if temperature drops below 0°C.</p>
+          <p><strong style="color:#cccccc;">📝 WRITING:</strong> Check the book for ghostly messages.</p>
+        </div>
+        
+        <hr style="width:100%; border-color:#444; margin:15px 0;">
+
+        <p id="evidenceTitle" style="color:#D2B48C; font-size:20px; font-weight:bold; margin-bottom:8px;">📂 EVIDENCE BUTTON:</p>
+        <div id="evidenceText" style="color:#ddd; font-size:14px; text-align:left; line-height:1.6; margin:0 0 15px 0;">
+          <p>Mark found evidence in the menu. Select <strong>3 correct</strong> proofs to win the game!</p>
+        </div>
+        
+        <hr style="width:100%; border-color:#444; margin:15px 0;">
+        
+        <p id="ghostHuntTitle" style="color:#ff0000; font-size:20px; font-weight:bold; margin-bottom:8px;">💀 GHOST HUNT:</p>
+        <div id="ghostHuntText" style="color:#ddd; font-size:14px; text-align:left; line-height:1.6; margin:0 0 15px 0;">
+          <p>⚠️ <strong>Danger:</strong> Low sanity = Ghost Attacks!</p>
+          <p>🚪 <strong>Survival:</strong> Find the dark CLOSET to hide from the ghost!</p>
+        </div>
+        
+        <button id="welcomeOkBtn" style="width:100%; margin-top:20px; padding:18px; background:#600; color:#fff; border:2px solid #f00; border-radius:10px; font-size:20px; font-weight:bold; cursor:pointer;">START GAME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main EMF Device and Evidence button -->
+  <div style="display:flex; flex-direction:column; align-items:center; gap:20px;">
+    <div class="device" id="device">
+      <div class="gauge">
+        <div class="gauge-bandline"><div class="band"></div><div class="band"></div><div class="band"></div><div class="band"></div><div class="band"></div></div>
+        <div class="gauge-lights">
+          <div class="gauge-light" id="light1" style="--c:#00bfff"></div>
+          <div class="gauge-light" id="light2" style="--c:#0057ff"></div>
+          <div class="gauge-light" id="light3" style="--c:#00ff2a"></div>
+          <div class="gauge-light" id="light4" style="--c:#ff9a00"></div>
+          <div class="gauge-light" id="light5" style="--c:#ff0000"></div>
+        </div>
+        <div class="labels"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>
+      </div>
+      <div class="body-panel"></div>
+      <div class="chevrons">▼<br>▼<br>▼</div>
+      <div class="emf-readout" id="emfReadout">EMF 1</div>
+      <div class="power-btn" id="powerBtn">
+        <div class="power-inner">
+          <div class="power-lines"><div class="power-line"></div><div class="power-line"></div><div class="power-line"></div></div>
+          <div class="power-state" id="powerBtnText">UIT</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mode Bar (navigation) - moved outside device for accessibility -->
+    <div class="mode-bar">
+      <button class="mode-btn active" data-mode="emf">📟 EMF</button>
+      <button class="mode-btn" data-mode="laser">🔴 LASER</button>
+      <button class="mode-btn" data-mode="spirit">👻 SPIRIT</button>
+      <button class="mode-btn" data-mode="wither">🌿 WITHER</button>
+      <button class="mode-btn" data-mode="freezing">❄️ FREEZING</button>
+      <button class="mode-btn" data-mode="writing">📝 WRITE</button>
+    </div>
+    
+    <!-- Evidence button positioned right under device -->
+    <button class="evidence-btn" id="evidenceBtn">Evidence</button>
+  </div>
+
+  <!-- VIEWS (Standalone Devices) -->
+  <div class="device-view" id="laserView">
+      <!-- Permission Screen -->
+      <div id="laserPermissionScreen" class="device-overlay">
+        <h2 style="color:#0f0; font-size:24px;">LASER PROJECTOR TOEGANG</h2>
+        <p style="color:#fff; text-align:center; margin:20px;">Mag Laser Projector toegang krijgen tot: sensoren?</p>
+        <div style="display:flex; gap:20px;">
+          <button class="device-btn" id="laserJaBtn">Ja</button>
+          <button class="device-btn" onclick="setMode('emf')">← EMF</button>
+        </div>
+      </div>
+
+      <!-- Main Laser View -->
+      <div id="laserMainScreen" class="device-content" style="display:none;">
+        <button class="device-back-btn" onclick="setMode('emf')">← EMF</button>
+        <div class="laser-particles" id="laserParticles"></div>
+        <div class="laser-button-container">
+            <button id="laserLocalToggle" class="laser-toggle-btn"></button>
+            <p id="laserStatusText" style="color:#666; font-family:monospace; margin-top:10px;">LASER OFF</p>
+        </div>
+      </div>
+  </div>
+
+  <div class="device-view" id="witherView">
+      <button class="device-back-btn" onclick="setMode('emf')">← EMF</button>
+      <div class="wither-container">
+        <div class="flower" id="witherPlant">
+          <div class="flower-stem">
+            <div class="flower-leaf left"></div>
+            <div class="flower-leaf right"></div>
+          </div>
+          <div class="flower-head">
+            <div class="petal p1"></div><div class="petal p2"></div><div class="petal p3"></div><div class="petal p4"></div>
+            <div class="petal p5"></div><div class="petal p6"></div><div class="petal p7"></div><div class="petal p8"></div>
+            <div class="flower-center"></div>
+          </div>
+        </div>
+        <p id="witherStatus" style="color:#0f0; font-weight:bold; margin-top:40px;">The plant is alive</p>
+      </div>
+  </div>
+
+  <div class="device-view" id="freezingView">
+      <div class="freezing-monitor">
+        <div class="monitor-screen">
+          <div id="tempStatus" style="color:#000; font-weight:bold; margin-bottom:10px;">TEMP SCAN</div>
+          <div class="thermo-value" id="thermoDisplay">20.00°C</div>
+        </div>
+        <button class="device-back-btn" onclick="setMode('emf')" style="position:static; margin-top:20px;">← EMF</button>
+      </div>
+  </div>
+
+  <div class="phone-view" id="spiritView">
+      <div class="phone-frame">
+        <div class="phone-speaker"></div>
+        <button class="phone-back-btn" onclick="setMode('emf')">←</button>
+        <div class="spirit-status" id="spiritStatus">Spirit Box ready</div>
+        <div class="spirit-screen" id="spiritScreen"></div>
+        <div class="spirit-footer">
+          <div class="spirit-circle-container"><div class="spirit-circle" id="spiritCircle"></div></div>
+          <div class="spirit-controls spirit-input">
+            <button class="spirit-btn" data-q="Are you near?">Near?</button>
+            <button class="spirit-btn" data-q="Is a ghost in the room with me?">Room?</button>
+            <button class="spirit-btn" data-q="Do you want us to leave?">Leave?</button>
+            <button class="spirit-btn" data-q="When did you cross over?">Cross?</button>
+            <button class="spirit-btn" data-q="Where are you?">Where?</button>
+            <button class="spirit-btn" data-q="When did you die?">Died?</button>
+            <button class="spirit-btn" data-q="Give a sign" style="grid-column: span 2;">Give a sign</button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <div class="device-view" id="writingView">
+      <button class="device-back-btn" onclick="setMode('emf')">← EMF</button>
+      <div class="writing-layout">
+        <div class="room-selection">
+          <button class="room-btn" data-room="bathroom">BATHROOM</button>
+          <button class="room-btn" data-room="bedroom">BEDROOM</button>
+          <button class="room-btn" data-room="living">LIVING ROOM</button>
+          <button class="room-btn" data-room="kitchen">KITCHEN</button>
+        </div>
+        <div id="dropZone" style="margin-top:20px; color:#888; font-style:italic;">No book placed</div>
+        <div class="writing-controls">
+          <button class="w-btn camera-btn" id="cameraBtn">USE CAMERA</button>
+          <button class="w-btn place-btn" id="placeBookBtn">PLACE BOOK</button>
+          <button class="w-btn view-btn" id="viewBookBtn">VIEW BOOK</button>
+        </div>
+      </div>
+  </div>
+
+  <div class="camera-view" id="cameraView"><div class="camera-room" data-room="bathroom"><div class="cam-label">CAM 1 - BATHROOM</div><div class="ghost-orb"></div></div><div class="camera-room" data-room="bedroom"><div class="cam-label">CAM 2 - BEDROOM</div><div class="ghost-orb"></div></div><div class="camera-room" data-room="living"><div class="cam-label">CAM 3 - LIVING</div><div class="ghost-orb"></div></div><div class="camera-room" data-room="kitchen"><div class="cam-label">CAM 4 - KITCHEN</div><div class="ghost-orb"></div></div></div>
+  <div class="book-view" id="bookView"><div class="book-page" id="bookPage"></div></div>
+
+  <button class="back-btn" id="backBtn">BACK</button>
+  
+  <div class="evidence-menu" id="evidenceMenu">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <span style="color:#D2B48C; font-weight:bold; font-size:18px;">EVIDENCE</span>
+      <button id="closeEvidenceBtn" style="background:none; border:none; color:#fff; font-size:24px; cursor:pointer;">&times;</button>
+    </div>
+    <div class="evidence-option" data-evidence="emf"><span class="circle-mark"></span>📟 EMF 5</div>
+    <div class="evidence-option" data-evidence="laser"><span class="circle-mark"></span>🔴 Laser Projector</div>
+    <div class="evidence-option" data-evidence="spirit"><span class="circle-mark"></span>👻 Spirit Box</div>
+    <div class="evidence-option" data-evidence="wither"><span class="circle-mark"></span>🌿 WITHER</div>
+    <div class="evidence-option" data-evidence="freezing"><span class="circle-mark"></span>❄️ Freezing</div>
+    <div class="evidence-option" data-evidence="writing"><span class="circle-mark"></span>📝 Writing</div>
+    <button class="check-btn" id="checkBtn">Check</button>
+  </div>
+
+  <div class="ghost-hunt-overlay" id="ghostHuntOverlay"><div class="gh-hint" id="ghHint">RUN. Hide in the closet.</div><div class="gh-player" id="ghPlayer"></div><div class="gh-ghost" id="ghGhost"></div><div class="gh-closet" id="ghCloset"></div></div>
+  <div class="jumpscare-overlay" id="jumpscareOverlay">
+    <div class="jumpscare-img" id="jumpscareImg">
+      <div class="scary-face">
+        <div class="scary-eye left"></div>
+        <div class="scary-eye right"></div>
+        <div class="scary-mouth"></div>
+      </div>
+    </div>
+  </div>
+  <div class="red-flash" id="redFlash"></div>
+
+  <div class="sanity-container">
+    <div class="sanity-label">SANITY</div>
+    <div class="sanity-bar"><div class="sanity-fill" id="sanityFill"></div></div>
+    <div class="sanity-text" id="sanityText">100%</div>
+  </div>
+
+  <div class="test-menu" id="testMenu" aria-hidden="true"><div class="test-panel"><h2>EMF Test Menu</h2><div class="test-levels"><button type="button" data-level="1">1</button><button type="button" data-level="2">2</button><button type="button" data-level="3">3</button><button type="button" data-level="4">4</button><button type="button" data-level="5">5</button></div><button class="sound-test" type="button" id="soundTest">Sound test</button><button class="test-close" type="button" id="testClose">Close</button></div></div>
+  <div class="test-menu" id="sanityMenu" aria-hidden="true"><div class="test-panel"><h2>Sanity Menu</h2><div class="test-levels"><button type="button" data-sanity="100">100%</button><button type="button" data-sanity="75">75%</button><button type="button" data-sanity="50">50%</button><button type="button" data-sanity="25">25%</button><button type="button" data-sanity="10">10%</button><button type="button" data-sanity="0">0%</button></div><button class="test-close" type="button" id="sanityClose">Close</button></div></div>
+  <div class="wither-menu" id="witherTestMenu" aria-hidden="true"><div class="wither-panel"><h2>WITHER Menu</h2><button class="wither-kill-btn" id="witherKillBtn">Kill Plant Now</button><button class="wither-close-btn" id="witherCloseBtn">Close</button></div></div>
+  <div class="test-menu" id="adminMenu" aria-hidden="true"><div class="test-panel"><h2>Admin Menu</h2><div id="adminEvidenceList" style="color:#0f0; font-family:monospace; margin:20px 0; font-size:18px; text-transform:uppercase;"></div><button class="test-close" type="button" id="adminClose">Close</button></div></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
